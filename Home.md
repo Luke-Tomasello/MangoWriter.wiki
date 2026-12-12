@@ -33,3 +33,13 @@ or ordinary private files at home — passwords, trusts, deeds, journals.
 - **Redaction** — single-click and bulk, using reusable presets
 - **Secure export** to plaintext or a password-protected ZIP
 - **100% offline** — no network, no telemetry, no cloud, no account, no AI
+
+## Support
+
+MangoWriter is free and open source — no ads, no tracking, no paid features. If it's
+useful to you, a tip helps support development:
+
+- **Ko-fi** (one-off, PayPal or card): https://ko-fi.com/mangowriter
+- **GitHub Sponsors**: https://github.com/sponsors/Luke-Tomasello
+
+Thank you!

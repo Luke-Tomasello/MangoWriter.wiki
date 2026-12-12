@@ -13,3 +13,7 @@
 
 - [Project site](https://mangowriter.net/)
 - [Source & releases](https://github.com/Luke-Tomasello/MangoWriter)
+
+**Support**
+- [Tip on Ko-fi](https://ko-fi.com/mangowriter)
+- [GitHub Sponsors](https://github.com/sponsors/Luke-Tomasello)
