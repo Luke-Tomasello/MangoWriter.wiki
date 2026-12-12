@@ -15,5 +15,5 @@
 - [Source & releases](https://github.com/Luke-Tomasello/MangoWriter)
 
 **Support**
-- [Tip on Ko-fi](https://ko-fi.com/mangowriter)
+- [Tip on Ko-fi](https://ko-fi.com/luketomasello)
 - [GitHub Sponsors](https://github.com/sponsors/Luke-Tomasello)
