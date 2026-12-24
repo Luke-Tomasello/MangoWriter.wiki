@@ -1,50 +1,74 @@
 # Getting Started
 
-## 1. Install
+MangoWriter is a plain-text editor whose documents happen to be encrypted end to end.
+If you've used Notepad or TextEdit, the editing part will feel familiar; the difference
+is that your file is never readable without your password.
 
-Download the latest self-contained Windows (x64) build from the
-[Releases](https://github.com/Luke-Tomasello/MangoWriter/releases/latest) page and
-run it — no .NET install required. See [Download & Install](Download) for the
-signed installer and a note on SmartScreen.
+## Create your first encrypted document
 
-## 2. Create a document
+1. Launch MangoWriter. It opens with an empty, untitled document.
+2. Type as you normally would.
+3. Choose **File → Save** (Ctrl+S). The first save asks you to pick a location and a
+   **password**.
+4. Enter and confirm a password. This password protects the document — there is no
+   recovery and no back door (see below), so choose something you can reproduce.
+5. MangoWriter writes an encrypted `.mwe` file. Nothing readable is written anywhere
+   else.
 
-1. Start MangoWriter and begin typing, or open an existing text file.
-2. Save as a MangoWriter document (`.mwe`). You'll be asked for a **password**.
-3. Choose a strong password — it's the key to your document. MangoWriter derives
-   the encryption key from it (see [Security Model](Security-Model)), and **there
-   is no recovery if you forget it.**
+To reopen it later, use **File → Open** (Ctrl+O) and enter the same password. If the
+document is also protected by a keyfile, MangoWriter detects that from the file and asks
+for the keyfile first — see [Passwords & Keyfiles](Keyfiles).
 
-## 3. (Optional) Add a keyfile
+## The editor
 
-For stronger protection you can require a **keyfile** (`.mwk`) in addition to the
-password. The document can then be opened only with *both*. Keep the keyfile
-somewhere separate from the document. See [File Formats](File-Formats).
+MangoWriter is a focused editor, not a word processor. Common tools:
 
-## 4. Lock when you step away
+- **Edit** — Undo/Redo, Cut/Copy/Paste/Delete, Select All, **Find** (Ctrl+F),
+  **Find Next/Previous** (F3 / Shift+F3), **Replace** (Ctrl+H), and **Go To** line
+  (Ctrl+G). Right-click in the text for the same editing commands.
+- **Format** — **Word Wrap** and **Font…** (family and size).
+- **View** — **Zoom In/Out/Reset** and a **Line Numbers** toggle.
+- **Open Recent** — a list of recently opened documents. You can clear it at any time,
+  and whether it records anything at all is controlled by **Admin → Track Recent Files**
+  (on by default; turning it off clears the history).
 
-- Use **Session Lock** to instantly clear keys and mask the screen.
-- Turn on **Auto-Lock** so MangoWriter locks itself after a period of inactivity.
+## Passwords, and why there's no recovery
 
-You re-authenticate (password, and keyfile if set) to continue.
+MangoWriter derives your document key from your password with **Argon2id** and encrypts
+with **AES-256-GCM**. The password is never stored — not in the file, not on disk, not
+anywhere. That's what makes the document secure, and it's also why **a lost password
+means lost data**. There is no reset link and no master key. Keep your password; if the
+document matters, keep a backup of the password somewhere safe and separate.
 
-## 5. Redact and export when sharing
+For a second factor you can add a **keyfile** so that the password alone is not enough.
+See [Passwords & Keyfiles](Keyfiles).
 
-- Use [Redaction](Redaction) to permanently remove sensitive text.
-- Export to plaintext or a **password-protected ZIP** when you need to send a copy.
-  Exporting requires re-authentication.
+## Staying secure while you work
 
-## Opening from the command line
+- **Security → Lock Session** masks the screen and clears your keys instantly; you
+  re-authenticate to continue.
+- **Security → Auto-Lock…** locks the session automatically after a period of
+  inactivity.
+- Text you copy stays bound to MangoWriter and isn't exposed to other apps in the clear
+  unless you explicitly enable the plaintext clipboard.
 
-You can open a document (and optional keyfile) directly:
+See [Locking & the Clipboard](Session-Lock-and-Auto-Lock) for details.
 
-```powershell
-MangoWriter.exe "Documents\Private Notes.mwe" -k "E:\Private Notes.mwk"
+## Opening a document from a shortcut
+
+You can launch MangoWriter with a document (and optional keyfile) already selected — handy
+for a desktop shortcut that opens your document and just asks for the password:
+
+```
+MangoWriter "Passwords.mwe" -k "Passwords.mwk"
 ```
 
-## Tips
+See [Command Line & Shortcuts](Command-Line) for per-platform shortcut instructions.
 
-- There is **no password recovery**. If a document matters, keep a secure backup of
-  both the document and (if used) its keyfile.
-- The in-app **Help → Tutorial** covers passwords, keyfiles, encryption, and
-  redaction in more depth.
+## Next steps
+
+- [Command Line & Shortcuts](Command-Line)
+- [Passwords & Keyfiles](Keyfiles)
+- [Redaction](Redaction)
+- [Export & Printing](Export-and-Printing)
+- [Security Model](Security-Model)

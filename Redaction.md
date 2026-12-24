@@ -1,32 +1,40 @@
 # Redaction
 
-Redaction **permanently** removes text from a document — the redacted content is
-gone, not merely hidden behind a black box. This is different from drawing a box
-over text in a word processor, where the original is often still recoverable.
+Redaction **permanently removes** text from your document and replaces it with a redaction
+mark. Unlike hiding or formatting, redacted text is gone — it is not recoverable from the
+document afterward. Use it to strip names, numbers, and other sensitive details before you
+export or share.
 
-## Single redaction
+## Redact a selection
 
-Select the text you want to remove and apply redaction. The selection is replaced
-so that the underlying characters no longer exist in the document.
+Select some text and choose **Edit → Redact** (Ctrl+Shift+R), or right-click and choose
+**Redact**. The selection is replaced with a redaction mark.
 
-## Bulk redaction with presets
+## Bulk redaction
 
-For repetitive patterns — names, account numbers, emails, phone numbers — use
-**bulk redaction** with reusable **presets**. A preset describes what to match so
-you can redact every occurrence across a document in one pass, and reuse the same
-rules on future documents.
+**Edit → Redaction…** (Ctrl+Alt+R) opens the redaction dialog, where you describe what to
+remove and apply it across the whole document at once.
 
-## A note on saving redacted documents
+The dialog supports:
 
-When you save a document whose redactions were applied for the first time,
-MangoWriter warns you that it will create a redacted version **without preserving
-an unredacted original**. If you need to keep the original, save the redacted copy
-under a new name (Save As) instead of overwriting.
+- **Literal text** — redact every occurrence of a word or phrase.
+- **Regular expressions** — match patterns (for example, account or phone-number shapes).
+  The find box turns yellow in regex mode.
+- **Surname-anchored names** — the most powerful mode for redacting people. Enter the
+  surnames you care about as a pipe-separated list (for example
+  `barrett|hamilton|hu|pruitt|lin`). MangoWriter finds those surnames and expands each
+  match outward to cover the whole name as it appears — first and middle names, and
+  hyphenated compounds such as `Hamilton-Pruitt`. The find box turns green in surname
+  mode to show you're redacting names rather than literal text.
 
-Because redaction is permanent, keep a separate, securely stored original if you
-might need the unredacted text later.
+Review the document after a bulk redaction. Because redaction is permanent, it's worth
+confirming the result before you save over the original — consider working on a copy for
+anything irreversible.
 
-## Related
+## Why "permanent" matters
 
-- [Features](Features)
-- [Security Model](Security-Model)
+Some tools "redact" by drawing a black box over text that is still present underneath, so
+the original leaks when the file is copied or converted. MangoWriter's redaction removes
+the characters from the document's content, so there is nothing underneath to recover.
+
+See also: [Export & Printing](Export-and-Printing), [Security Model](Security-Model).

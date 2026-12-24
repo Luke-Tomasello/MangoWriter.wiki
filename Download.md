@@ -1,35 +1,55 @@
 # Download & Install
 
-## Self-contained build (GitHub Releases)
+Ready-to-run, self-contained builds are published on the
+[**Releases**](https://github.com/Luke-Tomasello/MangoWriter/releases/latest) page. They
+include everything needed to run — **no .NET install required**.
 
-The simplest way to get MangoWriter is the self-contained Windows (x64) build on the
-[**Releases**](https://github.com/Luke-Tomasello/MangoWriter/releases/latest) page.
-It includes everything it needs — **no .NET install required**. Download, unzip, and
-run `MangoWriter.exe`.
+Pick the archive for your platform:
 
-> **Note:** the GitHub release build is **not code-signed**, so Windows SmartScreen
-> may warn the first time you run it ("Windows protected your PC" → *More info* →
-> *Run anyway*). The signed installer and portable builds from
-> [mangowriter.net](https://mangowriter.net/) are the same binaries with an
-> Organization Validation (OV) signature and timestamp, which Windows trusts without
-> the warning.
+| Platform | Archive |
+|---|---|
+| Windows (64-bit) | `win-x64` |
+| Linux (64-bit) | `linux-x64` |
+| Intel Macs | `osx-x64` |
+| Apple silicon (M1 and later) | `osx-arm64` |
 
-## Signed installer (mangowriter.net)
+## Windows
 
-For a signed installer and portable builds, see [mangowriter.net](https://mangowriter.net/).
+Unzip and run `MangoWriter.exe`. The release build is **not code-signed**, so Windows
+SmartScreen may warn on first run ("Windows protected your PC"). Choose **More info →
+Run anyway**. The signed installer from [mangowriter.net](https://mangowriter.net/) is the
+same application without that warning.
+
+## Linux
+
+Unzip, make the launcher executable if needed (`chmod +x MangoWriter`), and run it. For
+printing, a working **CUPS** setup with the `lp` command is used (install your
+distribution's CUPS client package if `lp` isn't present).
+
+## macOS
+
+Unzip and run the app. Because the build isn't notarized, macOS Gatekeeper may block it on
+first launch. Allow it in **System Settings → Privacy & Security** (there's an "Open
+Anyway" button after the first blocked attempt), or right-click the app and choose **Open**.
 
 ## Build from source
 
-You'll need Windows x64 with the **.NET 8 SDK** and the Windows Desktop runtime, or
-Visual Studio with the **.NET desktop development** workload.
+You'll need the **.NET 8 SDK**.
 
 ```powershell
-git clone https://github.com/Luke-Tomasello/MangoWriter.git
-cd MangoWriter
 dotnet build MangoWriter.sln -c Release
-dotnet run --project MangoWriter.csproj -c Release
+dotnet run --project MangoWriter/MangoWriter.csproj -c Release
 ```
 
-The build has **no NuGet dependencies** — Argon2 (Isopoh) and SharpZipLib are
-included as source. MangoWriter is free software under the **GNU GPL v3 or later**;
-see [LICENSE.txt](https://github.com/Luke-Tomasello/MangoWriter/blob/main/LICENSE.txt).
+Produce a self-contained build for one platform:
+
+```powershell
+dotnet publish MangoWriter/MangoWriter.csproj -c Release -r linux-x64 --self-contained true
+```
+
+Use `win-x64`, `osx-x64`, or `osx-arm64` for the others. The UI uses **Avalonia**
+(AvaloniaEdit, SkiaSharp); those portable packages are the only third-party binaries. The
+crypto engine has no third-party package binaries — Argon2 (Isopoh) and SharpZipLib are
+compiled in from source.
+
+See also: [Getting Started](Getting-Started), [Security Model](Security-Model).

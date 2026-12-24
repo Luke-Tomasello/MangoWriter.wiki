@@ -1,65 +1,74 @@
 # Security Model
 
-How MangoWriter protects your documents. This page is a plain-language overview,
-not a formal specification.
+This page describes what MangoWriter protects, how, and — just as important — what it does
+*not* protect. Security tools earn trust by being honest about their limits.
 
-## Encryption: AES-256-GCM
+## What protects your document
 
-Document contents are encrypted with **AES-256 in GCM mode**. GCM is an
-*authenticated* encryption mode, which means it provides two things at once:
+- **Encryption:** document content is encrypted with **AES-256-GCM**, an authenticated
+  cipher. "Authenticated" means tampering is detectable: if a stored document is altered or
+  truncated, authentication fails and MangoWriter refuses to open it rather than show you
+  forged or corrupted text.
+- **Key derivation:** your password is stretched into a key with **Argon2id**, a
+  memory-hard function designed to make brute-force and GPU-accelerated guessing expensive.
+- **Optional keyfile:** a `.mwk` keyfile can be required *in addition* to the password, so
+  that neither factor alone opens the document. See [Passwords & Keyfiles](Keyfiles).
 
-- **Confidentiality** — without the key, the ciphertext reveals nothing.
-- **Integrity / authenticity** — every encrypted document carries an
-  authentication tag. If even one byte of the file is changed (corruption, or
-  tampering), verification fails and MangoWriter **refuses to open it** rather than
-  display altered or forged text.
+## No plaintext at rest
 
-## Key derivation: Argon2id
+- Content is encrypted **before** it is written. MangoWriter does not write temp files,
+  swap copies, or caches of your document in the clear; only the encrypted `.mwe` is
+  written.
+- Keys and sensitive buffers live in memory only while the document is unlocked, and are
+  **wiped** on lock, on auto-lock, and on exit. Your password is never written to disk.
+- The clipboard is **session-bound** by default, so copied text isn't exposed to other
+  applications in the clear unless you explicitly enable the plaintext clipboard.
+- Operations that create plaintext — printing and plaintext/ZIP export —
+  **re-authenticate** first, so an unattended unlocked session can't be quietly drained.
 
-You don't type the encryption key — you type a password, and MangoWriter derives
-the key from it with **Argon2id**. Argon2id is a modern, memory-hard
-key-derivation function and the winner of the Password Hashing Competition. Being
-memory-hard makes large-scale brute-force and GPU/ASIC cracking far more expensive
-than with older hashes.
+## No back door
 
-## Optional keyfile (second factor)
+There is no recovery mechanism, master key, or reset. A document can only be opened with
+its password (and keyfile, if set). This is deliberate: it's the property that makes a
+lost or stolen file worthless to anyone but you. The cost is that **you** must keep your
+password and keyfile — lose them and the data is gone.
 
-You can protect a document with a password **and** a keyfile (`.mwk`). The key is
-derived from both, so:
+## What is *not* hidden
 
-- An attacker who learns your password still can't open the document without the
-  keyfile.
-- Someone who copies the keyfile still can't open it without the password.
+MangoWriter protects the *content* of a document. It does not hide:
 
-Keep the keyfile somewhere separate from the document (for example, on a USB drive)
-for the strongest protection. See [File Formats](File-Formats).
+- **That the file exists**, its **name**, its **size**, and its on-disk timestamps — these
+  are properties of the file in your filesystem, not of MangoWriter.
+- **How much you wrote** — ciphertext length tracks content length.
 
-## Nothing sensitive at rest
+If you need to conceal the existence, names, and structure of a whole set of files, that's
+a different job — see [MangoSeal](https://github.com/Luke-Tomasello/MangoSeal), which
+encrypts entire folder trees including every file and folder name.
 
-- MangoWriter encrypts content **before** it is written to disk. There are **no
-  temporary plaintext files and no caches** — only the encrypted document.
-- While a document is unlocked, keys and other secrets are held in **secure memory**
-  and are **wiped** when you lock the session, when auto-lock fires, and on exit.
-- Your password itself is never written to disk.
+## What MangoWriter can't defend against
 
-## Locking and the clipboard
+No document encryptor can protect you from a compromised *running* environment. While a
+document is open and unlocked, its content is necessarily in memory and on your screen. So
+MangoWriter does not defend against:
 
-- **Session Lock** immediately clears keys from memory and masks the screen; you
-  must re-authenticate to continue.
-- **Auto-Lock** does the same automatically after a period of inactivity.
-- The **clipboard is session-bound**: text copied inside MangoWriter is not exposed
-  to other applications.
-- Sensitive, irreversible-exposure actions — **printing** and **exporting** to
-  plaintext or ZIP — require **re-authentication** first.
+- **Malware on your machine** — a keylogger can capture your password as you type it; a
+  screen grabber can read an unlocked document.
+- **An attacker at your unlocked session** — lock the session (or rely on auto-lock) when
+  you step away.
+- **A weak password** — Argon2id raises the cost of guessing, but a short or common
+  password is still the weakest link. Choose a strong one.
 
-## Offline by design
+## First-party by design
 
-MangoWriter makes **no network connections**. There is no telemetry, no cloud, no
-account, and no AI. Your documents never leave your machine unless you explicitly
-export or copy them.
+The encryption, key handling, and file format are **first-party** code. Besides the
+portable UI libraries (Avalonia, AvaloniaEdit, SkiaSharp), MangoWriter contains no
+third-party DLLs: Argon2 (Isopoh) and SharpZipLib are compiled **in from source** rather
+than shipped as binaries, and the application makes **no network connections** of any
+kind — no updates phoned home, no telemetry, no accounts.
 
-## Open source
+(`System.Drawing.Common`, used for Windows printing, is a Microsoft/.NET package in the
+same category as the runtime, not a third-party dependency — and on Linux and macOS it is
+never loaded at runtime.)
 
-MangoWriter is free software under the **GNU GPL v3 or later**. The complete source
-is public, so the security claims above can be inspected and verified:
-https://github.com/Luke-Tomasello/MangoWriter
+See also: [Passwords & Keyfiles](Keyfiles), [Redaction](Redaction),
+[File Formats](File-Formats).

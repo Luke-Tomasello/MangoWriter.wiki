@@ -1,38 +1,61 @@
 # FAQ
 
-**Is MangoWriter free?**
-Yes. It's free software under the [GNU GPL v3 or later](https://www.gnu.org/licenses/gpl-3.0.html).
-The full source and releases are on [GitHub](https://github.com/Luke-Tomasello/MangoWriter).
+### I forgot my password. How do I recover my document?
 
-**Does it work offline?**
-Entirely. MangoWriter makes no network connections — no telemetry, no cloud, no
-account, no AI. See the [Security Model](Security-Model).
+You can't, and neither can anyone else — including us. MangoWriter has no recovery
+mechanism, master key, or back door. This is intentional: it's the property that makes a
+stolen `.mwe` file useless to a thief. Keep your password (and keyfile, if you use one)
+backed up somewhere safe.
 
-**What encryption does it use?**
-AES-256-GCM for documents (authenticated, so tampering is detected) and Argon2id to
-derive the key from your password. Details on the [Security Model](Security-Model).
+### Is my document ever written to disk unencrypted?
 
-**I forgot my password — can you recover my document?**
-No. There is no backdoor and no recovery. The key is derived from your password
-(and keyfile, if set); without them the document cannot be opened. Keep secure
-backups of anything important.
+No. Content is encrypted before it is written, and MangoWriter does not create plaintext
+temp files or caches. The only way to produce plaintext is to deliberately export or print
+(both of which re-authenticate first). See [Security Model](Security-Model).
 
-**What is a keyfile and do I need one?**
-A keyfile (`.mwk`) is an optional second factor. A document protected with one needs
-*both* the password and the keyfile to open. It's not required, but it adds strong
-protection. See [File Formats](File-Formats).
+### Do I need a keyfile?
 
-**Is redaction really permanent?**
-Yes. Redacted text is removed from the document, not hidden behind a box. Keep a
-separate secure original if you might need the unredacted text. See [Redaction](Redaction).
+No — a password alone fully protects a document. A keyfile is an optional *second factor*
+for when you want unlocking to require something you have as well as something you know.
+See [Passwords & Keyfiles](Keyfiles).
 
-**Windows SmartScreen warned me about the download. Is that a problem?**
-The GitHub release build isn't code-signed, so SmartScreen may warn on first run.
-The signed installer at [mangowriter.net](https://mangowriter.net/) is the same
-software with an OV signature. See [Download & Install](Download).
+### Can I open my old MangoWriter documents in the portable edition?
 
-**Which Windows versions are supported?**
-Windows x64. The self-contained release needs no separate .NET install.
+Yes. The `.mwe` document and `.mwk` keyfile formats are the same as earlier Windows
+editions, so existing documents and keyfiles open unchanged with the same credentials.
 
-**How do I report a bug or ask a question?**
-Open an issue on [GitHub](https://github.com/Luke-Tomasello/MangoWriter/issues).
+### Does MangoWriter connect to the internet?
+
+No. It runs **100% offline** — no telemetry, no accounts, no cloud, no update check that
+phones home, no AI. You can run it on an air-gapped machine.
+
+### Is it really cross-platform? Is it the same app?
+
+Yes. The portable edition is one codebase built on Avalonia, running on Windows, Linux, and
+macOS, with the same encrypted file formats on all three. A document is portable between
+platforms.
+
+### Why does Windows SmartScreen / macOS Gatekeeper warn about it?
+
+The GitHub release builds aren't code-signed/notarized, so the OS warns about an unknown
+publisher. You can allow it — see [Download & Install](Download). The signed Windows
+installer from [mangowriter.net](https://mangowriter.net/) is the same application without
+the warning.
+
+### Does redaction really remove the text?
+
+Yes. Redaction removes the characters from the document's content and replaces them with a
+mark; it does not merely cover them. There's nothing underneath to recover afterward. See
+[Redaction](Redaction).
+
+### How is this different from MangoSeal?
+
+MangoWriter encrypts individual *documents* you edit. [MangoSeal](https://github.com/Luke-Tomasello/MangoSeal)
+encrypts entire *folder trees* — every file and even the file and folder names — for files
+you already have. They solve different problems and work well together.
+
+### Is it free? How can I support it?
+
+It's free and open source under the GPL v3 — no ads, no tracking, no paid tiers. If it's
+useful to you, you can tip on [Ko-fi](https://ko-fi.com/luketomasello) or sponsor via
+[GitHub Sponsors](https://github.com/sponsors/Luke-Tomasello). Thank you!
