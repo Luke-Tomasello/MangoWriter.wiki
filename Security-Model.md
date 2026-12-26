@@ -14,6 +14,23 @@ This page describes what MangoWriter protects, how, and — just as important �
 - **Optional keyfile:** a `.mwk` keyfile can be required *in addition* to the password, so
   that neither factor alone opens the document. See [Passwords & Keyfiles](Keyfiles).
 
+## Post-quantum resistance
+
+Short version: MangoWriter's encryption does not rely on the kind of math quantum
+computers are expected to break.
+
+The encrypted `.mwe` format (V3) uses purely symmetric and hash-based cryptography —
+**AES-256-GCM**, **Argon2id**, and **HMAC-SHA256** (via HKDF). Because the format contains
+no public-key key exchange or digital signatures, the quantum algorithm that breaks RSA
+and elliptic-curve cryptography (Shor's algorithm) has nothing to attack here. Against
+quantum brute-force search (Grover's algorithm), 256-bit AES and SHA-256 retain an
+effective 128-bit security level in this construction — so V3 documents stay resistant to
+known quantum attacks without needing any additional post-quantum key encapsulation.
+
+The key itself binds both factors: your password is stretched with Argon2id, the optional
+keyfile is mixed in, and the pair is run through HKDF-SHA256 to produce the AES-256-GCM
+key — so a quantum adversary gains no shortcut around either factor.
+
 ## No plaintext at rest
 
 - Content is encrypted **before** it is written. MangoWriter does not write temp files,
